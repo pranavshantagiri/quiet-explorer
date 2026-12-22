@@ -1,0 +1,40 @@
+/* Folder counts and empty notes: the marks are only present while their settings are on. */
+.nav-folder-title[data-quiet-count]::after {
+	content: attr(data-quiet-count);
+	margin-inline-start: auto;
+	padding-inline-start: var(--size-4-2);
+	flex-shrink: 0;
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-normal);
+	font-variant-numeric: tabular-nums;
+}
+
+.nav-file-title[data-quiet-empty]:not(.is-active, .is-selected, .is-being-renamed) .nav-file-title-content {
+	color: var(--text-faint);
+}
+
+/* Tidier rows */
+.quiet-explorer-rows .nav-files-container .tree-item-self {
+	border-radius: var(--radius-m);
+}
+
+.quiet-explorer-rows .nav-folder-title-content {
+	font-weight: var(--font-medium);
+}
+
+.quiet-explorer-rows .nav-file-tag {
+	padding: 0;
+	background: none;
+	color: var(--text-faint);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-normal);
+	letter-spacing: 0;
+	line-height: 1;
+	text-transform: lowercase;
+}
+
+/* Rounded images in notes. The percentage keeps small images such as icons nearly square. */
+.quiet-explorer-images :is(.markdown-source-view, .markdown-rendered) .image-embed img {
+	border-radius: min(var(--radius-l), 4%);
+}

@@ -1,0 +1,32 @@
+{
+	"name": "quiet-explorer",
+	"version": "1.0.0",
+	"description": "Keeps pasted images out of the Obsidian file explorer and gives it a cleaner look.",
+	"main": "main.js",
+	"scripts": {
+		"dev": "node esbuild.config.mjs",
+		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"lint": "eslint \"src/**/*.ts\"",
+		"test": "node tests/run.mjs",
+		"check": "npm run lint && npm run test && npm run build",
+		"version": "node version-bump.mjs && git add manifest.json versions.json"
+	},
+	"keywords": [
+		"obsidian",
+		"file explorer",
+		"images",
+		"attachments"
+	],
+	"license": "MIT",
+	"devDependencies": {
+		"@types/node": "^20.11.0",
+		"@typescript-eslint/parser": "^8.63.0",
+		"esbuild": "^0.20.0",
+		"eslint": "^9.39.4",
+		"eslint-plugin-obsidianmd": "^0.6.0",
+		"obsidian": "latest",
+		"tslib": "^2.6.2",
+		"typescript": "^5.3.3",
+		"typescript-eslint": "^8.63.0"
+	}
+}

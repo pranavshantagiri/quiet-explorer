@@ -1,0 +1,10 @@
+{
+	"id": "quiet-explorer",
+	"name": "Quiet Explorer",
+	"version": "1.0.0",
+	"minAppVersion": "1.13.0",
+	"description": "Keeps pasted images out of the file explorer and gives files, folders and images a cleaner look. Nothing is moved or deleted.",
+	"author": "pranavshantagiri",
+	"authorUrl": "https://github.com/pranavshantagiri",
+	"isDesktopOnly": false
+}
