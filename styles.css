@@ -1,4 +1,4 @@
-/* Folder counts and empty notes: the marks are only present while their settings are on. */
+/* Folder counts, empty notes and items hidden by hand: the marks are only present while their settings are on. */
 .nav-folder-title[data-quiet-count]::after {
 	content: attr(data-quiet-count);
 	margin-inline-start: auto;
@@ -12,6 +12,11 @@
 
 .nav-file-title[data-quiet-empty]:not(.is-active, .is-selected, .is-being-renamed) .nav-file-title-content {
 	color: var(--text-faint);
+}
+
+.tree-item-self[data-quiet-hidden] .tree-item-inner {
+	opacity: 0.55;
+	font-style: italic;
 }
 
 /* Tidier rows */
@@ -37,4 +42,60 @@
 /* Rounded images in notes. The percentage keeps small images such as icons nearly square. */
 .quiet-explorer-images :is(.markdown-source-view, .markdown-rendered) .image-embed img {
 	border-radius: min(var(--radius-l), 4%);
+}
+
+/* Unused images window */
+.quiet-explorer-cleanup {
+	--dialog-width: 760px;
+}
+
+.quiet-explorer-cleanup-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+	gap: var(--size-4-3);
+}
+
+.quiet-explorer-cleanup-card {
+	padding: var(--size-4-2);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m);
+}
+
+.quiet-explorer-cleanup-card:has(input:checked) {
+	border-color: var(--interactive-accent);
+	background: var(--background-modifier-hover);
+}
+
+.quiet-explorer-cleanup-card img {
+	display: block;
+	width: 100%;
+	height: 110px;
+	object-fit: contain;
+	border-radius: var(--radius-s);
+	background: var(--background-secondary);
+}
+
+.quiet-explorer-cleanup-name {
+	display: flex;
+	align-items: flex-start;
+	margin-top: var(--size-4-2);
+	font-size: var(--font-ui-small);
+	overflow-wrap: anywhere;
+}
+
+.quiet-explorer-cleanup-size {
+	margin-top: var(--size-2-1);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+}
+
+.quiet-explorer-cleanup-footer {
+	position: sticky;
+	bottom: calc(-1 * var(--size-4-4));
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: var(--size-4-2);
+	padding-block: var(--size-4-3);
+	background: var(--modal-background);
 }

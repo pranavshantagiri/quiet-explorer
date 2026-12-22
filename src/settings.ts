@@ -4,8 +4,14 @@ import type { HideMode } from "./rules";
 
 export interface QuietExplorerSettings {
 	hiding: boolean;
+	hideImages: boolean;
+	hideAudio: boolean;
+	hideVideo: boolean;
+	hidePdfs: boolean;
 	mode: HideMode;
 	prefixes: string;
+	/** Paths hidden by hand from the right-click menu. */
+	hiddenPaths: string[];
 	hideEmptiedFolders: boolean;
 	tidyRows: boolean;
 	folderCounts: boolean;
@@ -15,8 +21,13 @@ export interface QuietExplorerSettings {
 
 export const DEFAULT_SETTINGS: QuietExplorerSettings = {
 	hiding: true,
+	hideImages: true,
+	hideAudio: true,
+	hideVideo: true,
+	hidePdfs: false,
 	mode: "used",
-	prefixes: "Pasted image",
+	prefixes: "Pasted image, Recording",
+	hiddenPaths: [],
 	hideEmptiedFolders: true,
 	tidyRows: true,
 	folderCounts: true,
@@ -41,26 +52,44 @@ export class QuietExplorerSettingTab extends PluginSettingTab {
 			control: { type: "toggle", key },
 		});
 		return [
-			toggle("hiding", "Hide images in the file explorer", "Files stay where they are and keep working in your notes, search and links."),
+			toggle("hiding", "Hide files in the file explorer", "Files stay where they are and keep working in your notes, search and links."),
 			{
-				name: "Images to hide",
-				desc: "Other images stay visible, so you can spot ones that no note uses.",
-				control: {
-					type: "dropdown",
-					key: "mode",
-					options: {
-						pasted: "Pasted images",
-						used: "Pasted images and images used in notes",
-						all: "All images",
+				type: "group",
+				heading: "Attachments",
+				items: [
+					toggle("hideImages", "Images", "Hide images."),
+					toggle("hideAudio", "Audio", "Hide sound files and recordings."),
+					toggle("hideVideo", "Video", "Hide video files."),
+					toggle("hidePdfs", "PDFs", "Hide PDF documents."),
+					{
+						name: "Which ones to hide",
+						desc: "Applies to the types switched on above. Attachments that no note uses stay visible unless they were pasted or you choose all.",
+						control: {
+							type: "dropdown",
+							key: "mode",
+							options: { pasted: "Pasted", used: "Pasted or used in notes", all: "All" },
+						},
 					},
-				},
+					{
+						name: "Names of pasted files",
+						desc: "An attachment counts as pasted when its name starts with one of these. Separate them with commas.",
+						control: { type: "text", key: "prefixes", placeholder: DEFAULT_SETTINGS.prefixes },
+					},
+					toggle("hideEmptiedFolders", "Hide folders with only hidden files", "Folders that are completely empty stay visible."),
+					{
+						name: "Unused images",
+						desc: "Look through the images that no note uses and move the ones you choose to the trash.",
+						action: () => this.plugin.openCleanup(),
+					},
+				],
 			},
 			{
-				name: "Names of pasted images",
-				desc: "An image counts as pasted when its name starts with one of these. Separate them with commas.",
-				control: { type: "text", key: "prefixes", placeholder: DEFAULT_SETTINGS.prefixes },
+				type: "list",
+				heading: "Hidden by you",
+				emptyState: "Right-click a file or folder in the file explorer to hide it.",
+				items: this.plugin.settings.hiddenPaths.map((path) => ({ name: path, searchable: false })),
+				onDelete: (index) => void this.plugin.setHidden([this.plugin.settings.hiddenPaths[index]], false),
 			},
-			toggle("hideEmptiedFolders", "Hide folders with only hidden images", "Folders that are completely empty stay visible."),
 			{
 				type: "group",
 				heading: "Appearance",

@@ -1,5 +1,5 @@
 import { type App, setIcon, setTooltip, TFile, TFolder, type TAbstractFile, type View } from "obsidian";
-import { countByFolder, shouldHideImage, type HideRules } from "./rules";
+import { shouldHideFile, type HideRules } from "./rules";
 
 /** The parts of Obsidian's file explorer used here. They are not in the public API, so all are optional. */
 interface ExplorerItem {
@@ -11,11 +11,16 @@ interface ExplorerView extends View {
 	getSortedFolderItems?: SortedItems;
 	requestSort?: () => void;
 	fileItems?: Record<string, ExplorerItem>;
+	navFileContainerEl?: HTMLElement;
+}
+
+interface AppWithViewRegistry extends App {
+	viewRegistry?: { isExtensionRegistered?: (extension: string) => boolean };
 }
 
 export interface ExplorerOptions {
-	/** Null while hiding is switched off. */
-	rules: HideRules | null;
+	hiding: boolean;
+	rules: HideRules;
 	hideEmptiedFolders: boolean;
 	folderCounts: boolean;
 	dimEmptyNotes: boolean;
@@ -91,7 +96,7 @@ export class ExplorerController {
 			if (!active) return items;
 			this.scheduleDecorate();
 			const options = this.getOptions();
-			return options.rules ? items.filter((item) => !item.file || !isHidden(item.file, options)) : items;
+			return options.hiding ? items.filter((item) => !item.file || !isHidden(view, item.file, options)) : items;
 		};
 		view.getSortedFolderItems = filtered;
 
@@ -117,40 +122,64 @@ export class ExplorerController {
 	private decorate(): void {
 		const options = this.getOptions();
 		for (const [view, { button }] of this.attached) {
-			const items = Object.values(view.fileItems ?? {});
-			const files = items.map((item) => item.file).filter((file): file is TFile => file instanceof TFile);
-			const visible = options.rules ? files.filter((file) => !isHidden(file, options)) : files;
-			const counts = options.folderCounts ? countByFolder(visible.map((file) => file.path)) : null;
-
-			for (const { file, selfEl } of items) {
-				if (!selfEl) continue;
-				if (file instanceof TFolder) {
-					setMark(selfEl, "quietCount", counts?.get(file.path)?.toString());
-				} else if (file instanceof TFile) {
-					const empty = options.dimEmptyNotes && file.extension === "md" && file.stat.size === 0;
-					setMark(selfEl, "quietEmpty", empty ? "true" : undefined);
-				}
-			}
-			if (button) updateButton(button, options.rules !== null, files.length - visible.length);
+			const hiddenFiles = decorateFolder(view, this.app.vault.getRoot(), options, false).hidden;
+			if (button) updateButton(button, options.hiding, hiddenFiles);
 		}
 	}
 }
 
-function isHidden(file: TAbstractFile, options: ExplorerOptions): boolean {
-	const { rules } = options;
-	if (!rules) return false;
-	if (file instanceof TFile) return shouldHideImage(file, rules);
+/** Marks everything below a folder, and counts the files that are listed and the ones this plugin hides. */
+function decorateFolder(view: ExplorerView, folder: TFolder, options: ExplorerOptions, insideHidden: boolean): { listed: number; hidden: number } {
+	let listed = 0;
+	let hidden = 0;
+	for (const child of folder.children) {
+		if (isNeverListed(view, child)) continue;
+		const hide = insideHidden || isHidden(view, child, options);
+		const el = view.fileItems?.[child.path]?.selfEl;
+		// While everything is shown, items hidden by hand stay recognizable.
+		if (el) setMark(el, "quietHidden", !options.hiding && options.rules.hiddenPaths.has(child.path) ? "true" : undefined);
+
+		if (child instanceof TFolder) {
+			const inside = decorateFolder(view, child, options, hide);
+			listed += inside.listed;
+			hidden += inside.hidden;
+			if (el) setMark(el, "quietCount", options.folderCounts && inside.listed > 0 ? String(inside.listed) : undefined);
+		} else if (child instanceof TFile) {
+			if (hide) hidden++;
+			if (!hide || !options.hiding) listed++;
+			const empty = options.dimEmptyNotes && child.extension === "md" && child.stat.size === 0;
+			if (el) setMark(el, "quietEmpty", empty ? "true" : undefined);
+		}
+	}
+	return { listed, hidden };
+}
+
+/** Obsidian keeps track of file types it cannot open, but does not list them unless told to. */
+function isNeverListed(view: ExplorerView, file: TAbstractFile): boolean {
+	if (!(file instanceof TFile) || view.navFileContainerEl?.hasClass("show-unsupported")) return false;
+	const { viewRegistry } = view.app as AppWithViewRegistry;
+	return viewRegistry?.isExtensionRegistered?.(file.extension) === false;
+}
+
+function isHidden(view: ExplorerView, file: TAbstractFile, options: ExplorerOptions): boolean {
+	if (file instanceof TFile) return shouldHideFile(file, options.rules);
+	if (options.rules.hiddenPaths.has(file.path)) return true;
 	if (!(file instanceof TFolder) || !options.hideEmptiedFolders) return false;
-	// A folder that is really empty stays, so a new folder does not vanish.
-	return file.children.length > 0 && file.children.every((child) => isHidden(child, options));
+	// Only hide a folder when hiding is what emptied it, so a new folder does not vanish.
+	let emptied = false;
+	for (const child of file.children) {
+		if (isNeverListed(view, child)) continue;
+		if (!isHidden(view, child, options)) return false;
+		emptied = true;
+	}
+	return emptied;
 }
 
 function updateButton(button: HTMLElement, hiding: boolean, count: number): void {
-	const images = count === 1 ? "1 hidden image" : `${count} hidden images`;
-	const label = hiding ? `Show ${images}` : "Hide images";
+	const label = hiding ? `Show ${count} hidden ${count === 1 ? "file" : "files"}` : "Hide files again";
 	if (button.dataset.quietLabel === label) return;
 	button.dataset.quietLabel = label;
-	setIcon(button, hiding ? "image-off" : "image");
+	setIcon(button, hiding ? "eye-off" : "eye");
 	setTooltip(button, label);
 }
 
@@ -164,4 +193,5 @@ function clearMarks(el: HTMLElement | undefined): void {
 	if (!el) return;
 	delete el.dataset.quietCount;
 	delete el.dataset.quietEmpty;
+	delete el.dataset.quietHidden;
 }

@@ -1,3 +1,8 @@
-## 1.0.0
+## 1.1.0
 
-First release: hides pasted and used images in the file explorer, with a one-click button to show them, tidier rows, folder counts, faded empty notes and rounded images in notes.
+First public release.
+
+- Hides pasted and used images, audio, video and optionally PDFs in the file explorer, with an eye button to show them.
+- Hide any file or folder from the right-click menu.
+- Find unused images and move the ones you choose to the trash.
+- Tidier rows, folder counts, faded empty notes and rounded images in notes.

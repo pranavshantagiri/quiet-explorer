@@ -1,6 +1,6 @@
 {
 	"name": "quiet-explorer",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"description": "Keeps pasted images out of the Obsidian file explorer and gives it a cleaner look.",
 	"main": "main.js",
 	"scripts": {
