@@ -33,9 +33,11 @@ Run the command *Clean up unused images*. You see every image that no note or ca
 - Obsidian has no official way to filter the file explorer, so a future Obsidian update could stop the hiding from working. If that happens the full list simply shows again.
 - Requires Obsidian 1.13 or later. The plugin makes no network requests.
 
-## Install by hand
+## Install
 
-Copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/quiet-explorer/`, then turn on Quiet Explorer under Settings → Community plugins.
+In Obsidian, go to **Settings → Community plugins → Browse** and search for Quiet Explorer.
+
+By hand: copy `main.js`, `manifest.json` and `styles.css` into `<vault>/.obsidian/plugins/quiet-explorer/`, then turn on Quiet Explorer under Settings → Community plugins.
 
 ## Develop
 
